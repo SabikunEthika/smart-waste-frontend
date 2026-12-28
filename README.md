@@ -12,6 +12,7 @@ Next.js frontend for the Smart Waste Collection & Recycling Platform.
 - Responsive sidebar and public navigation
 - AI recycling assistant UI with backend API boundary
 - Loading, empty, unauthorized, and 404 page foundations
+- Role-aware dashboard guards with optional `NEXT_PUBLIC_DEMO_MODE` fallback
 
 ## Development branch
 
