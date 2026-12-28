@@ -1,0 +1,5 @@
+import Link from "next/link";
+import { PublicNav } from "../../components/ui";
+import { categories } from "../../lib/api";
+
+export default function CategoriesPage() { return <main className="page-shell"><PublicNav /><section className="inner-hero"><p className="eyebrow">ACTIVE WASTE CATEGORIES</p><h1>Know what we can take.</h1><p>Our category list and pricing are managed by the GreenLoop team. Prices shown are per kilogram.</p></section><section className="category-detail-grid">{categories.map((category) => <article className={`category-detail ${category.color}`} key={category.name}><div className="category-symbol">♻</div><div><p className="eyebrow">COLLECTED MATERIAL</p><h2>{category.name}</h2><p>{category.description}</p><b>Accepted examples</b><p className="muted">{category.examples}</p><div className="price-row"><strong>৳{category.price}<small>/kg</small></strong><Link className="button button-primary" href="/register">Request pickup</Link></div></div></article>)}</section></main>; }
