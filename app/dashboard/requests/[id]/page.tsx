@@ -17,6 +17,11 @@ export default function RequestDetailsPage() {
   async function payNow() {
     setLoading(true);
     setError("");
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === "true" && request.id === "r2") {
+      setPaid(true);
+      setLoading(false);
+      return;
+    }
     try {
       const result = await api<{ checkoutUrl?: string }>(`/payments/${request.id}/checkout`, { method: "POST" });
       if (result.checkoutUrl) window.location.assign(result.checkoutUrl);
