@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DashboardShell, SectionHeading, StatusBadge } from "../../../../components/ui";
 import { api, mockRequests } from "../../../../lib/api";
 
@@ -12,6 +12,7 @@ export default function RequestDetailsPage() {
   const [paid, setPaid] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => { if (request.id === "r2" && localStorage.getItem("greenloop-demo-paid-r2") === "true") setPaid(true); }, [request.id]);
   const awaitingPayment = request.status === "AWAITING_PAYMENT" && !paid;
 
   async function payNow() {
