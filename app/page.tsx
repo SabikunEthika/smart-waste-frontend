@@ -1,45 +1,7 @@
-const highlights = [
-  "Convenient household and business pickups",
-  "Transparent collection and payment tracking",
-  "Responsible sorting and recycling records",
-];
+import Link from "next/link";
+import { PublicNav } from "../components/ui";
+import { categories } from "../lib/api";
 
 export default function HomePage() {
-  return (
-    <main className="page-shell">
-      <nav className="navbar">
-        <a className="brand" href="/">GreenLoop</a>
-        <div className="nav-links">
-          <a href="#about">About us</a>
-          <a href="#services">Services</a>
-          <a href="#process">How it works</a>
-          <a className="button button-light" href="/login">Login</a>
-          <a className="button button-primary" href="/register">Register</a>
-        </div>
-      </nav>
-
-      <section className="hero">
-        <div>
-          <p className="eyebrow">SMART COLLECTION · BETTER TOMORROW</p>
-          <h1>Waste collection that keeps your community moving forward.</h1>
-          <p className="hero-copy">Book a pickup, follow every step, and turn everyday waste into a measurable recycling impact.</p>
-          <div className="actions">
-            <a className="button button-primary" href="/register">Request a pickup</a>
-            <a className="button button-outline" href="/services">Explore services</a>
-          </div>
-        </div>
-        <div className="hero-art" aria-label="Illustration of a recycling bin and leaves" role="img">♻</div>
-      </section>
-
-      <section className="feature-grid" id="about">
-        {highlights.map((highlight) => <article className="feature-card" key={highlight}>{highlight}</article>)}
-      </section>
-
-      <section className="process" id="process">
-        <p className="eyebrow">ONE CLEAR PROCESS</p>
-        <h2>From request to recycling, all in one place.</h2>
-        <p>Customers, operators, and admins share one reliable workflow with visibility at every stage.</p>
-      </section>
-    </main>
-  );
+  return <main className="page-shell"><PublicNav /><section className="hero"><div><p className="eyebrow">SMART COLLECTION · BETTER TOMORROW</p><h1>Give your waste a better next chapter.</h1><p className="hero-copy">Book a pickup, follow every step, and turn everyday waste into a measurable recycling impact.</p><div className="actions"><Link className="button button-primary" href="/register">Request a pickup <span>↗</span></Link><Link className="button button-outline" href="/services">Explore services</Link></div></div><div className="hero-art"><div className="hero-orbit">♻</div><small>Less waste.<br />More circular.</small></div></section><section className="feature-grid" id="about"><article className="feature-card"><span>01</span><b>Simple pickup booking</b><p>Choose what you have, where you are, and when we should come.</p></article><article className="feature-card"><span>02</span><b>Track every handoff</b><p>See approvals, schedules, payment, collection, and recycling in one place.</p></article><article className="feature-card"><span>03</span><b>See the impact</b><p>Know how much of your waste was recycled and what happens next.</p></article></section><section className="category-preview" id="services"><div><p className="eyebrow">WHAT WE COLLECT</p><h2>Everyday materials, handled thoughtfully.</h2><p className="muted">Pricing and availability are managed by our team and updated dynamically.</p></div><div className="category-grid">{categories.map((category) => <Link href="/waste-categories" className={`mini-category ${category.color}`} key={category.name}><span>♻</span><b>{category.name}</b><small>From ৳{category.price}/kg</small></Link>)}</div></section><section className="process" id="process"><p className="eyebrow">ONE CLEAR PROCESS</p><h2>From request to recycling, all in one place.</h2><p>Customers, operators, and admins share one reliable workflow with visibility at every stage.</p><div className="steps"><div><b>01</b><strong>Request</strong><span>Tell us what you have</span></div><div><b>02</b><strong>Collect</strong><span>Our operator picks it up</span></div><div><b>03</b><strong>Recycle</strong><span>We sort and process it</span></div></div></section><footer className="public-footer"><div><Link className="brand" href="/">green<span>loop</span><i>•</i></Link><p>A smarter way to move waste back into the loop.</p></div><div><b>Explore</b><Link href="/services">Services</Link><Link href="/waste-categories">Categories</Link><Link href="/login">Log in</Link></div><div><b>Contact</b><span>hello@greenloop.eco</span><span>+880 1700 000000</span><span>Dhaka, Bangladesh</span></div></footer></main>;
 }
