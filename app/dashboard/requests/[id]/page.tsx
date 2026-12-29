@@ -17,13 +17,10 @@ export default function RequestDetailsPage() {
   async function payNow() {
     setLoading(true);
     setError("");
-    if (request.id === "r2") {
-      setPaid(true);
-      setLoading(false);
-      return;
-    }
     try {
-      const result = await api<{ checkoutUrl?: string }>(`/payments/${request.id}/checkout`, { method: "POST" });
+      const result = request.id === "r2"
+        ? await api<{ checkoutUrl?: string }>("/payments/demo-checkout", { method: "POST", body: JSON.stringify({ amount: request.estimatedFee, requestNumber: request.requestNumber }) })
+        : await api<{ checkoutUrl?: string }>(`/payments/${request.id}/checkout`, { method: "POST" });
       if (result.checkoutUrl) window.location.assign(result.checkoutUrl);
       else setPaid(true);
     } catch (paymentError) {
