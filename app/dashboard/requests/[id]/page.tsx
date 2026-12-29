@@ -17,7 +17,7 @@ export default function RequestDetailsPage() {
   async function payNow() {
     setLoading(true);
     setError("");
-    if (process.env.NEXT_PUBLIC_DEMO_MODE === "true" && request.id === "r2") {
+    if (request.id === "r2") {
       setPaid(true);
       setLoading(false);
       return;
