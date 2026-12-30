@@ -1,7 +1,56 @@
 "use client";
-import Link from "next/link";
+
 import { useEffect, useState } from "react";
-import { DashboardShell, SectionHeading, StatusBadge, LoadingBlock } from "../../../components/ui";
+import Link from "next/link";
+import { DashboardShell, LoadingBlock, SectionHeading, StatusBadge } from "../../../components/ui";
 import { api, type RequestRecord } from "../../../lib/api";
+
 type Payment = { _id: string; transactionId?: string; amount: number; method: string; status: string; paidAt?: string; requestId: { requestNumber: string; _id: string } };
-export default function PaymentsPage() { const [payments, setPayments] = useState<Payment[]>([]); const [requests, setRequests] = useState<RequestRecord[]>([]); const [loading, setLoading] = useState(true); const [notice, setNotice] = useState(""); useEffect(() => { const params = new URLSearchParams(window.location.search); if (params.get("payment") === "success") setNotice("Stripe returned successfully. Payment becomes PAID only after the verified webhook is received."); const requestId = params.get("requestId"); if (requestId) api<{ checkoutUrl?: string }>(`/payments/${requestId}/checkout`, { method: "POST" }).then((result) => { if (result.checkoutUrl) window.location.assign(result.checkoutUrl); }).catch((e) => setNotice(e instanceof Error ? e.message : "Unable to start payment")); Promise.all([api<Payment[]>("/payments"), api<RequestRecord[]>("/requests")]).then(([paymentData, requestData]) => { setPayments(paymentData); setRequests(requestData); }).finally(() => setLoading(false)); }, []); const awaiting = requests.filter((item) => item.status === "AWAITING_PAYMENT" && item.paymentStatus !== "PAID"); return <DashboardShell title="Payment history" subtitle="Verified receipts and collection payments.">{notice && <div className="success-card"><span>✓</span><p>{notice}</p></div>}{loading ? <LoadingBlock/> : <><section className="panel"><SectionHeading title="Payments needed"/>{awaiting.length === 0 ? <p className="muted">No outstanding payments.</p> : awaiting.map((item) => <div className="route-card" key={item.id ?? item._id}><div><b>{item.requestNumber}</b><p>Final collection fee · ৳{(item.finalFee ?? item.estimatedFee).toLocaleString()}</p></div><Link className="button button-primary" href={`/dashboard/payments?requestId=${item.id ?? item._id}`}>Pay now</Link></div>)}</section><section className="panel"><SectionHeading title="Transaction history"/><div className="table-wrap"><table><thead><tr><th>Request</th><th>Transaction ID</th><th>Date</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>{payments.map((payment) => <tr key={payment._id}><td><b>{payment.requestId?.requestNumber ?? "—"}</b></td><td>{payment.transactionId ?? "Pending"}</td><td>{payment.paidAt ? new Date(payment.paidAt).toLocaleDateString() : "—"}</td><td>{payment.method}</td><td>৳{payment.amount.toLocaleString()}</td><td><StatusBadge status={payment.status}/></td></tr>)}{payments.length === 0 && <tr><td colSpan={6}>No payment records yet.</td></tr>}</tbody></table></div></section></>}</DashboardShell>; }
+
+export default function PaymentsPage() {
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [requests, setRequests] = useState<RequestRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("payment") === "success") setNotice("Payment submitted. Your status will change to PAID after the verified Stripe webhook is received.");
+    if (params.get("payment") === "cancelled") setNotice("Payment was cancelled. You can try again when you are ready.");
+    const requestId = params.get("requestId");
+    const startCheckout = requestId
+      ? api<{ checkoutUrl?: string; mode?: string; message?: string }>(`/payments/${requestId}/checkout`, { method: "POST" })
+          .then((result) => { if (result.checkoutUrl) window.location.assign(result.checkoutUrl); else if (result.message) setNotice(result.message); })
+          .catch((e) => setError(e instanceof Error ? e.message : "Unable to start payment"))
+      : Promise.resolve();
+
+    Promise.all([startCheckout, api<Payment[]>("/payments"), api<RequestRecord[]>("/requests")])
+      .then(([, paymentData, requestData]) => { setPayments(paymentData); setRequests(requestData); })
+      .catch((e) => setError(e instanceof Error ? e.message : "Unable to load payment information"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const awaiting = requests.filter((item) => item.status === "AWAITING_PAYMENT" && item.paymentStatus !== "PAID");
+
+  return <DashboardShell title="Payment history" subtitle="Verified receipts and collection payments.">
+    {notice && <div className="success-card"><span>✓</span><p>{notice}</p></div>}
+    {error && <div className="form-error">{error}</div>}
+    {loading ? <LoadingBlock /> : <>
+      <section className="panel">
+        <SectionHeading title="Payments needed" />
+        {awaiting.length === 0 ? <p className="muted">No outstanding payments. Payment becomes available after the operator records your collection.</p> : awaiting.map((item) => <div className="route-card" key={item.id ?? item._id}>
+          <div><b>{item.requestNumber}</b><p>Final collection fee · ৳{(item.finalFee ?? item.estimatedFee).toLocaleString()}</p></div>
+          <Link className="button button-primary" href={`/dashboard/payments?requestId=${item.id ?? item._id}`}>Pay now</Link>
+        </div>)}
+      </section>
+      <section className="panel">
+        <SectionHeading title="Transaction history" />
+        <div className="table-wrap"><table><thead><tr><th>Request</th><th>Transaction ID</th><th>Date</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+          {payments.map((payment) => <tr key={payment._id}><td><b>{payment.requestId?.requestNumber ?? "—"}</b></td><td>{payment.transactionId ?? "Pending"}</td><td>{payment.paidAt ? new Date(payment.paidAt).toLocaleDateString() : "—"}</td><td>{payment.method}</td><td>৳{payment.amount.toLocaleString()}</td><td><StatusBadge status={payment.status} /></td></tr>)}
+          {payments.length === 0 && <tr><td colSpan={6}>No payment records yet.</td></tr>}
+        </tbody></table></div>
+      </section>
+    </>}
+  </DashboardShell>;
+}
