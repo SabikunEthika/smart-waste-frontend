@@ -9,6 +9,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 }
 
 export type Role = "ADMIN" | "OPERATOR" | "CUSTOMER";
+export function normalizeRole(role: unknown): Role { const normalized = String(role ?? "CUSTOMER").toUpperCase(); return normalized === "ADMIN" || normalized === "OPERATOR" ? normalized : "CUSTOMER"; }
 export type RequestStatus = "REQUESTED" | "APPROVED" | "REJECTED" | "SCHEDULED" | "COLLECTED" | "AWAITING_PAYMENT" | "PAID" | "COMPLETED" | "CANCELLED";
 
 export const mockRequests = [
