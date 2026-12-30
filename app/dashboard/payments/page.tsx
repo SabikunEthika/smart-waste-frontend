@@ -30,7 +30,7 @@ export default function PaymentsPage() {
       : Promise.resolve();
 
     Promise.all([verifyPayment, startCheckout, api<Payment[]>("/payments"), api<RequestRecord[]>("/requests")])
-      .then(([, paymentData, requestData]) => { setPayments(paymentData); setRequests(requestData); })
+      .then(([, , paymentData, requestData]) => { setPayments(paymentData); setRequests(requestData); })
       .catch((e) => setError(e instanceof Error ? e.message : "Unable to load payment information"))
       .finally(() => setLoading(false));
   }, []);
