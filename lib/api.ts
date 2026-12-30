@@ -11,6 +11,9 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 export type Role = "ADMIN" | "OPERATOR" | "CUSTOMER";
 export function normalizeRole(role: unknown): Role { const normalized = String(role ?? "CUSTOMER").toUpperCase(); return normalized === "ADMIN" || normalized === "OPERATOR" ? normalized : "CUSTOMER"; }
 export type RequestStatus = "REQUESTED" | "APPROVED" | "REJECTED" | "SCHEDULED" | "COLLECTED" | "AWAITING_PAYMENT" | "PAID" | "COMPLETED" | "CANCELLED";
+export type CategoryRecord = { _id: string; id?: string; name: string; description: string; imageUrl?: string; examples: string[]; pricePerKg: number; isActive: boolean };
+export type AreaRecord = { _id: string; id?: string; name: string; city: string; description?: string; isActive: boolean };
+export type RequestRecord = { _id: string; id?: string; createdAt?: string; requestNumber: string; items: { categoryId: string; categoryName: string; estimatedWeight: number; actualWeight?: number; pricePerKg: number; recyclableWeight?: number; nonRecyclableWeight?: number; processingStatus?: string }[]; pickupAddress: string; city: string; preferredDate: string; preferredTimeSlot: string; confirmedDate?: string; confirmedTimeSlot?: string; status: RequestStatus; paymentStatus: "UNPAID" | "PENDING" | "PAID" | "FAILED"; estimatedFee: number; finalFee?: number; rejectionReason?: string; collectionDate?: string; collectionNotes?: string; customerId?: { _id?: string; name: string; email: string; phone?: string }; operatorId?: { _id?: string; name: string; email: string; phone?: string } };
 
 export const mockRequests = [
   { id: "r1", requestNumber: "GW-2026-4F8A1E", customer: "Nusrat Jahan", pickupAddress: "House 12, Dhanmondi", status: "SCHEDULED", estimatedFee: 780, categories: "Plastic · Paper", date: "18 Dec 2026" },
