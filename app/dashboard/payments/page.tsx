@@ -18,6 +18,10 @@ export default function PaymentsPage() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("payment") === "success") setNotice("Payment submitted. Your status will change to PAID after the verified Stripe webhook is received.");
     if (params.get("payment") === "cancelled") setNotice("Payment was cancelled. You can try again when you are ready.");
+    const sessionId = params.get("session_id");
+    const verifyPayment = sessionId
+      ? api<{ status: string }>(`/payments/verify/${sessionId}`, { method: "POST" }).then(() => setNotice("Payment verified successfully. Your request is now marked PAID.")).catch((e) => setError(e instanceof Error ? e.message : "Unable to verify payment"))
+      : Promise.resolve();
     const requestId = params.get("requestId");
     const startCheckout = requestId
       ? api<{ checkoutUrl?: string; mode?: string; message?: string }>(`/payments/${requestId}/checkout`, { method: "POST" })
@@ -25,7 +29,7 @@ export default function PaymentsPage() {
           .catch((e) => setError(e instanceof Error ? e.message : "Unable to start payment"))
       : Promise.resolve();
 
-    Promise.all([startCheckout, api<Payment[]>("/payments"), api<RequestRecord[]>("/requests")])
+    Promise.all([verifyPayment, startCheckout, api<Payment[]>("/payments"), api<RequestRecord[]>("/requests")])
       .then(([, paymentData, requestData]) => { setPayments(paymentData); setRequests(requestData); })
       .catch((e) => setError(e instanceof Error ? e.message : "Unable to load payment information"))
       .finally(() => setLoading(false));
