@@ -1,4 +1,8 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
+const defaultApiUrl = process.env.NODE_ENV === "production"
+  ? "https://smart-waste-backend-lovat.vercel.app/api"
+  : "http://localhost:5000/api";
+
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? defaultApiUrl;
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = typeof window !== "undefined" ? localStorage.getItem("greenloop-token") : null;
