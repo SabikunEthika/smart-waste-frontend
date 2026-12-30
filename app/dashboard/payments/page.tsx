@@ -31,7 +31,7 @@ export default function PaymentsPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const awaiting = requests.filter((item) => item.status === "AWAITING_PAYMENT" && item.paymentStatus !== "PAID");
+  const awaiting = requests.filter((item) => ["REQUESTED", "APPROVED", "SCHEDULED", "AWAITING_PAYMENT"].includes(item.status) && item.paymentStatus !== "PAID");
 
   return <DashboardShell title="Payment history" subtitle="Verified receipts and collection payments.">
     {notice && <div className="success-card"><span>✓</span><p>{notice}</p></div>}
@@ -39,8 +39,8 @@ export default function PaymentsPage() {
     {loading ? <LoadingBlock /> : <>
       <section className="panel">
         <SectionHeading title="Payments needed" />
-        {awaiting.length === 0 ? <p className="muted">No outstanding payments. Payment becomes available after the operator records your collection.</p> : awaiting.map((item) => <div className="route-card" key={item.id ?? item._id}>
-          <div><b>{item.requestNumber}</b><p>Final collection fee · ৳{(item.finalFee ?? item.estimatedFee).toLocaleString()}</p></div>
+        {awaiting.length === 0 ? <p className="muted">No outstanding payments.</p> : awaiting.map((item) => <div className="route-card" key={item.id ?? item._id}>
+          <div><b>{item.requestNumber}</b><p>{item.finalFee ? "Final collection fee" : "Estimated collection fee"} · ৳{(item.finalFee ?? item.estimatedFee).toLocaleString()}</p></div>
           <Link className="button button-primary" href={`/dashboard/payments?requestId=${item.id ?? item._id}`}>Pay now</Link>
         </div>)}
       </section>
