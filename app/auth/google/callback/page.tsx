@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { normalizeRole } from "../../../../lib/api";
 
 export default function GoogleCallbackPage() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export default function GoogleCallbackPage() {
     }
     try {
       const user = JSON.parse(encodedUser) as { role: string };
+      user.role = normalizeRole(user.role);
       localStorage.setItem("greenloop-token", token);
       localStorage.setItem("greenloop-user", JSON.stringify(user));
       window.history.replaceState(null, "", window.location.pathname);
